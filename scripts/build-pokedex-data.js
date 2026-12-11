@@ -124,11 +124,15 @@ function flattenChain(node, out, minId, maxId, relativeStage) {
 
   for (const next of node.evolves_to) {
     const nextId = idFromUrl(next.species.url);
-    if (inRange && nextId >= minId && nextId <= maxId) {
+    // PokéAPI는 진화가 아닌 관계도 체인에 넣는다 — 피오네 밑의 마나피(실제론 마나피 알에서
+    // 피오네가 나올 뿐 서로 진화 안 함)는 evolution_details가 비어 있음. 이런 엣지는 끊고
+    // 자식을 독립된 기본형으로 취급(사용자 확정: "마나피 피오네는 각각").
+    const isEvolution = next.evolution_details.length > 0;
+    if (isEvolution && inRange && nextId >= minId && nextId <= maxId) {
       out[id].evolvesTo.push(nextId);
     }
     // 자손은 범위 밖 노드 밑이라도 계속 탐색 — 그 밑에 범위 안 후손이 있을 수 있음.
-    flattenChain(next, out, minId, maxId, inRange ? stage + 1 : undefined);
+    flattenChain(next, out, minId, maxId, inRange && isEvolution ? stage + 1 : undefined);
   }
   return out;
 }
