@@ -451,7 +451,7 @@ function buildStatusPayload(totalTokens) {
     return {
       state: "egg",
       label: "🥚 알",
-      tier: grade === "common" ? null : grade, // common(랜덤 알)은 일반 알과 같아서 뱃지 없음. 등급 알이면 이미 있는 등급 뱃지 UI로 표시됨, 일반 알이면 등급 없음(null)
+      tier: grade === "random" ? null : grade, // random(랜덤 알)은 일반 알과 같아서 뱃지 없음. 등급 알이면 이미 있는 등급 뱃지 UI로 표시됨, 일반 알이면 등급 없음(null)
       sprite: EGG_SPRITE_URL,
       isShiny: false,
       progress,
@@ -663,7 +663,7 @@ function boxCurrentEggIfIncubating() {
   if (state.companion && state.companion.state === "egg") {
     state.eggBox.push({
       id: `egg-resumed-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      grade: state.companion.guaranteedGrade ?? "common", // 보장 없는 알은 "전체 랜덤"인 common과 동치
+      grade: state.companion.guaranteedGrade ?? "random", // 보장 없는 알 = 랜덤 알(모든 등급)
       createdAt: new Date().toISOString(),
       eggStartTotal: state.companion.eggStartTotal,
     });

@@ -31,6 +31,7 @@ function loadState(userDataDir) {
       companion: null,
       pokedex: [],
       eggBox: [],
+      randomEggSplit: true, // 새 저장 파일엔 옮길 옛 common 알이 없음
       storedCompanions: [],
       firstHatchDone: false,
       widget: { ...DEFAULT_WIDGET },
@@ -46,16 +47,23 @@ function loadState(userDataDir) {
     state.storedCompanions ??= [];
     state.eggBox ??= [];
     // eggInventory(추상적 개수) → eggBox(등급 알 목록) 전환 전 저장분 마이그레이션.
-    // 등급 정보가 없던 시절 값이라 안전하게 커먼으로 채워 넣는다.
+    // 등급 정보가 없던 시절 값이라 랜덤 알(모든 등급)로 채워 넣는다.
     if (state.eggInventory > 0) {
       for (let i = 0; i < state.eggInventory; i++) {
         state.eggBox.push({
           id: `migrated-${Date.now()}-${i}`,
-          grade: "common",
+          grade: "random",
           createdAt: new Date().toISOString(),
         });
       }
       delete state.eggInventory;
+    }
+    // 랜덤 알("random")이 생기기 전엔 "common" 알이 곧 전체 랜덤 알이었다(UI에도 "전체
+    // 랜덤"으로 표시). 그때 받은 알은 약속대로 랜덤 알로 한 번만 옮긴다 — 이후 common은 커먼 확정 알.
+    if (!state.randomEggSplit) {
+      for (const egg of state.eggBox) if (egg.grade === "common") egg.grade = "random";
+      if (state.companion?.guaranteedGrade === "common") state.companion.guaranteedGrade = "random";
+      state.randomEggSplit = true;
     }
     // firstHatchDone(첫 부화는 common/uncommon만 뽑히게 하는 기능) 추가 전 저장 파일 호환.
     // 이미 도감/보관함에 뭔가 있거나 지금 알이 아닌 개체를 키우는 중이면 첫 부화는 이미
@@ -87,6 +95,7 @@ function loadState(userDataDir) {
       companion: null,
       pokedex: [],
       eggBox: [],
+      randomEggSplit: true, // 새 저장 파일엔 옮길 옛 common 알이 없음
       storedCompanions: [],
       firstHatchDone: false,
       widget: { ...DEFAULT_WIDGET },

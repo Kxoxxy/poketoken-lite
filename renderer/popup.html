@@ -664,15 +664,14 @@
     // --- 알 보관함 보기 ---
     const eggBoxSubview = document.getElementById("eggbox-subview");
     const eggBoxList = document.getElementById("eggBoxList");
-    const GRADE_ICON = { common: "🥚", uncommon: "🐤", epic: "🐣", legendary: "🌟", mythical: "💠" };
+    const GRADE_ICON = { random: "🎲", common: "🥚", uncommon: "🐤", epic: "🐣", legendary: "🌟", mythical: "💠" };
     // "이 등급 알을 부화하면 뭐가 나오는지"를 명확한 말로 — "이상"만 덜렁 쓰면
     // 뭐 기준으로 이상인지 안 보여서 헷갈림(사용자가 직접 물어봐서 확인된 문제).
     const GRADE_HINT = {
-      common: "모든 등급", uncommon: "언커먼 확정", epic: "에픽 확정",
+      random: "모든 등급", common: "커먼 확정", uncommon: "언커먼 확정", epic: "에픽 확정",
       legendary: "레전더리 확정", mythical: "미시컬 확정",
     };
-    // common 등급 알은 커먼만 나오는 게 아니라 전체 랜덤이라 "COMMON 알" 대신 "랜덤 알"(사용자 요청).
-    const eggName = (grade) => (grade === "common" ? "랜덤" : TIER_LABELS[grade] ?? grade) + " 알";
+    const eggName = (grade) => (grade === "random" ? "랜덤" : TIER_LABELS[grade] ?? grade) + " 알";
 
     function renderEggBox(eggs) {
       document.getElementById("eggBoxTitle").textContent = `알 보관함 (${eggs.length}개)`;

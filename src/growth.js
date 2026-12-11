@@ -196,7 +196,7 @@ function evaluate(companion, gen1Data, totalTokens, ownedSpeciesIds, options = {
  *
  * minTier가 주어지면 정확히 그 등급인 후보만 남긴다(등급 알 부화용 — 예전엔 "이 등급
  * 이상"이라 에픽 알에서 레전더리(무한다이노)가 나왔는데, 사용자 확정: 알 등급 = 나오는
- * 포켓몬 등급). common은 보장 없는 일반 알과 같아서 전체 대상. 생략해도 전체 대상.
+ * 포켓몬 등급). "random"(랜덤 알)이거나 생략하면 전체 대상.
  *
  * options.firstHatch가 true면 그 반대로 상한을 건다 — common/uncommon보다 높은
  * 등급(에픽 이상)은 제외(게임 시작 후 첫 부화 전용 완화, evaluate()의 firstHatch
@@ -215,8 +215,7 @@ function evaluate(companion, gen1Data, totalTokens, ownedSpeciesIds, options = {
  */
 function pickHatchSpecies(gen1Data, ownedSpeciesIds, minTier, options = {}) {
   const { firstHatch, useWeighting = true } = options;
-  // common 알 = 보장 없는 일반 알(boxCurrentEggIfIncubating이 그렇게 저장)이라 전체 랜덤.
-  const exactTier = minTier && minTier !== "common" ? minTier : null;
+  const exactTier = minTier && minTier !== "random" ? minTier : null;
   const maxRank = firstHatch ? TIER_RANK.uncommon : Infinity;
   const starters = Object.values(gen1Data).filter(
     (p) => p.stage === 1 && (!exactTier || p.tier === exactTier) && (TIER_RANK[p.tier] ?? 0) <= maxRank
