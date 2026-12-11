@@ -30,7 +30,7 @@ const GRADUATION_TOTAL = {
   mythical: 2_400_000_000,
 };
 
-// 등급 알(egg box)의 "이 등급 이상 보장" 판정 + 정렬에 쓰는 순위 — 높을수록 희귀.
+// 등급 알(egg box) 정렬·첫 부화 상한 판정에 쓰는 순위 — 높을수록 희귀.
 const TIER_RANK = { common: 0, uncommon: 1, epic: 2, legendary: 3, mythical: 4 };
 
 // 이로치(shiny) 부화 확률 분모. 원본(PokeTokenBar)도 본가 1/4096 대신 1/64를 씀
@@ -194,8 +194,9 @@ function evaluate(companion, gen1Data, totalTokens, ownedSpeciesIds, options = {
  * 아님) — 원본이 "새 종을 2배 더 잘 나오게 하되, 재부화·샤이니 사냥은 막지 않는다"는
  * 의도로 쓰는 방식을 그대로 따름.
  *
- * minTier가 주어지면 그 등급 미만인 후보는 아예 제외한다(등급 알 부화용 — "이 등급
- * 이상 보장"). 생략하면 stage:1인 종 전체가 대상.
+ * minTier가 주어지면 정확히 그 등급인 후보만 남긴다(등급 알 부화용 — 예전엔 "이 등급
+ * 이상"이라 에픽 알에서 레전더리(무한다이노)가 나왔는데, 사용자 확정: 알 등급 = 나오는
+ * 포켓몬 등급). common은 보장 없는 일반 알과 같아서 전체 대상. 생략해도 전체 대상.
  *
  * options.firstHatch가 true면 그 반대로 상한을 건다 — common/uncommon보다 높은
  * 등급(에픽 이상)은 제외(게임 시작 후 첫 부화 전용 완화, evaluate()의 firstHatch
@@ -214,10 +215,11 @@ function evaluate(companion, gen1Data, totalTokens, ownedSpeciesIds, options = {
  */
 function pickHatchSpecies(gen1Data, ownedSpeciesIds, minTier, options = {}) {
   const { firstHatch, useWeighting = true } = options;
-  const minRank = minTier ? TIER_RANK[minTier] ?? 0 : 0;
+  // common 알 = 보장 없는 일반 알(boxCurrentEggIfIncubating이 그렇게 저장)이라 전체 랜덤.
+  const exactTier = minTier && minTier !== "common" ? minTier : null;
   const maxRank = firstHatch ? TIER_RANK.uncommon : Infinity;
   const starters = Object.values(gen1Data).filter(
-    (p) => p.stage === 1 && (TIER_RANK[p.tier] ?? 0) >= minRank && (TIER_RANK[p.tier] ?? 0) <= maxRank
+    (p) => p.stage === 1 && (!exactTier || p.tier === exactTier) && (TIER_RANK[p.tier] ?? 0) <= maxRank
   );
   const weights = starters.map((p) => {
     if (!useWeighting) return 1; // 가중치 꺼져있으면 전부 동일 확률
@@ -233,7 +235,7 @@ function pickHatchSpecies(gen1Data, ownedSpeciesIds, minTier, options = {}) {
   return starters[starters.length - 1]; // 부동소수 오차 대비 fallback
 }
 
-// guaranteedGrade를 주면 "등급 알"(부화 시 그 등급 이상 보장) — 안 주면 평범한 알.
+// guaranteedGrade를 주면 "등급 알"(부화 시 정확히 그 등급 보장) — 안 주면 평범한 알.
 function newEgg(currentTotalTokens, guaranteedGrade) {
   return { state: "egg", eggStartTotal: currentTotalTokens, guaranteedGrade };
 }
