@@ -71,6 +71,7 @@ renderer/
 - `TIER_RANK` (첫 부화 상한 판정용 등급 순위)
 - `RANDOM_EGG_PRICE` (`src/shop.js`, 랜덤 알 상점 가격 — 기대값 기준 5천만)
 - `EGG_SELL_RATIO` (`src/shop.js`, 알 보관함 팔기 = 상점가의 0.5배)
+- `EVOLVE_REWARD_GRADE` (`src/growth.js`, 진화/졸업 보상 알 등급 — 한 단계 위, 레전더리·미시컬은 레전더리 알)
 
 `scripts/build-pokedex-data.js`의 `TIER_BOUNDS` — capture_rate 기준 희귀도
 경계값(epic≤45, uncommon≤120, 그 이상 common). 전설/환상은 capture_rate가
