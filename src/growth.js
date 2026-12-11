@@ -33,9 +33,9 @@ const GRADUATION_TOTAL = {
 // 첫 부화 상한 판정에 쓰는 등급 순위 — 높을수록 희귀.
 const TIER_RANK = { common: 0, uncommon: 1, epic: 2, legendary: 3, mythical: 4 };
 
-// 진화/졸업 보상 알 등급 — 그 개체 등급의 한 단계 위(사용자 확정). 미시컬 알은 상점
+// 졸업 보상 알 등급 — 그 개체 등급의 한 단계 위(사용자 확정). 미시컬 알은 상점
 // 전용으로 남겨서 레전더리·미시컬은 레전더리 알로 막음(사용자: 미시컬은 변환으로 못 얻게).
-const EVOLVE_REWARD_GRADE = {
+const GRADUATION_REWARD_GRADE = {
   common: "uncommon",
   uncommon: "epic",
   epic: "legendary",
@@ -273,6 +273,6 @@ module.exports = {
   HATCH_THRESHOLD,
   GRADUATION_TOTAL,
   TIER_RANK,
-  EVOLVE_REWARD_GRADE,
+  GRADUATION_REWARD_GRADE,
   SHINY_DENOMINATOR,
 };

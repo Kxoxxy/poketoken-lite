@@ -12,7 +12,7 @@ const {
   GRADUATION_TOTAL,
   SHINY_DENOMINATOR,
   stageThresholds,
-  EVOLVE_REWARD_GRADE,
+  GRADUATION_REWARD_GRADE,
 } = require("./growth");
 const { loadState, saveState } = require("./state");
 const {
@@ -372,7 +372,7 @@ function tick() {
     }
   }
 
-  // 진화/졸업 보상 알 등급 기준 — 부화 때 고정된 tier(진화해도 안 바뀜). evaluate()가
+  // 졸업 보상 알 등급 기준 — 부화 때 고정된 tier(진화해도 안 바뀜). evaluate()가
   // companion을 덮어쓰기 전에 떠둔다.
   const preTransitionTier = state.companion.state !== "egg" ? state.companion.tier : null;
 
@@ -390,11 +390,12 @@ function tick() {
     state.firstHatchDone = true; // 딱 첫 부화만 common/uncommon 제한 — 이후론 다시 전체 랜덤
   }
 
-  // 진화(중간 단계 포함)/졸업 할 때마다 한 등급 위 알 1개를 알 보관함에 적립.
-  if ((result.event === "evolve" || result.event === "graduate") && preTransitionTier) {
+  // 졸업할 때만 한 등급 위 알 1개를 알 보관함에 적립 — 진화 때도 주면 진화 단계가 많은
+  // 라인일수록 알을 더 받고, common 라인은 졸업 토큰의 50%가 판매가로 돌아와서(사용자 확정).
+  if (result.event === "graduate" && preTransitionTier) {
     state.eggBox.push({
       id: `egg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      grade: EVOLVE_REWARD_GRADE[preTransitionTier] ?? "uncommon",
+      grade: GRADUATION_REWARD_GRADE[preTransitionTier] ?? "uncommon",
       createdAt: new Date().toISOString(),
     });
   }
