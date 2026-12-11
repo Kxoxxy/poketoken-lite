@@ -19,10 +19,16 @@ const SHINY_CHARM_PRICE = GRADUATION_TOTAL.epic;
 const SHINY_CHARM_DENOMINATOR = Math.round(SHINY_DENOMINATOR / 2);
 
 // 등급 보장 알 — 알 보관함에 바로 적립(즉시 폐기+교체 아님, 기존 eggBox 플로우
-// 재사용). 가격은 그 등급 졸업 총량의 일정 비율.
+// 재사용). 가격은 그 등급 졸업 총량의 일정 비율. 등급 알은 상점에서만 얻는다(사용자 확정).
 const EGG_PRICE_RATIO = 0.2;
 
+// 랜덤 알(모든 등급) — 월요일 무료 알과 같은 알. 가격은 기대값 기준: 일반 알 등급 확률
+// (커먼 78%/에픽 10.3%/언커먼 9.7%/레전더리 1.6%/미시컬 0.3%)로 등급별 알 가격을 평균하면
+// 약 4,850만이라 5천만으로 반올림. 커먼 알(3천만)보다 비싸지만 고등급이 나올 수 있음.
+const RANDOM_EGG_PRICE = 50_000_000;
+
 function eggPrice(tier) {
+  if (tier === "random") return RANDOM_EGG_PRICE;
   return Math.round((GRADUATION_TOTAL[tier] ?? GRADUATION_TOTAL.common) * EGG_PRICE_RATIO);
 }
 

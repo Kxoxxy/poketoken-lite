@@ -12,7 +12,6 @@ const {
   GRADUATION_TOTAL,
   SHINY_DENOMINATOR,
   stageThresholds,
-  pickWeeklyTicketGrade,
 } = require("./growth");
 const { loadState, saveState } = require("./state");
 const {
@@ -315,7 +314,8 @@ function grantWeeklyTicketIfDue(now) {
   const lastGranted = state.lastWeeklyTicketAt ? new Date(state.lastWeeklyTicketAt) : null;
   if (lastGranted && boundary.getTime() <= lastGranted.getTime()) return;
 
-  const grade = pickWeeklyTicketGrade();
+  // 주간 무료 알은 항상 랜덤 알(사용자 확정 — 등급 알은 상점에서만).
+  const grade = "random";
   state.eggBox.push({
     id: `egg-weekly-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     grade,
@@ -323,7 +323,7 @@ function grantWeeklyTicketIfDue(now) {
   });
   state.lastWeeklyTicketAt = boundary.toISOString();
   console.log(`Weekly egg ticket granted: ${grade} (boundary: ${boundary.toISOString()})`);
-  notify("🎁 주간 알 티켓 도착", `${grade.toUpperCase()} 등급 알이 알 보관함에 쌓였어요!`);
+  notify("🎁 주간 알 티켓 도착", "🎲 랜덤 알이 알 보관함에 쌓였어요!");
 }
 
 function tick() {
@@ -370,11 +370,6 @@ function tick() {
     }
   }
 
-  // 진화/졸업으로 등급 알을 적립할 때 등급 기준으로 쓸, "진화하기 직전" 개체의 고정된
-  // tier(부화 시점에 정해져서 진화해도 안 바뀌는 값 — gen1Data에서 현재 종의 tier를
-  // 다시 찾으면 안 됨, 체인 내에서 실제로 등급이 바뀌는 경우가 있어서 그게 버그였음).
-  const preTransitionTier = state.companion.state !== "egg" ? state.companion.tier : null;
-
   const ownedSpeciesIds = new Set(state.pokedex.map((e) => e.speciesId));
   const shinyDenominator = state.ownsShinyCharm ? SHINY_CHARM_DENOMINATOR : SHINY_DENOMINATOR;
   const result = evaluate(state.companion, gen1Data, totalTokens, ownedSpeciesIds, {
@@ -389,15 +384,6 @@ function tick() {
     state.firstHatchDone = true; // 딱 첫 부화만 common/uncommon 제한 — 이후론 다시 전체 랜덤
   }
 
-  // 진화(중간 단계 포함)/졸업 할 때마다 등급 알 1개를 보관함에 적립. 등급은 그 개체의
-  // 고정된 tier 그대로 씀.
-  if ((result.event === "evolve" || result.event === "graduate") && preTransitionTier) {
-    state.eggBox.push({
-      id: `egg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      grade: preTransitionTier,
-      createdAt: new Date().toISOString(),
-    });
-  }
 
   // 로그용으로 "무엇이 졸업했는지"를 companion을 새 알로 덮어쓰기 전에 미리 남겨둠 —
   // 안 그러면 아래 console.log에 졸업한 애 대신 그 자리의 새 알 정보가 찍힘.
@@ -1072,7 +1058,7 @@ function buildShopPayload() {
       owned: !!state.ownsShinyCharm,
       canBuy: !state.ownsShinyCharm && spendableTokens >= SHINY_CHARM_PRICE,
     },
-    eggs: Object.keys(GRADUATION_TOTAL).map((tier) => {
+    eggs: ["random", ...Object.keys(GRADUATION_TOTAL)].map((tier) => {
       const price = eggPrice(tier);
       return { tier, price, canBuy: spendableTokens >= price };
     }),
@@ -1114,10 +1100,10 @@ function buyShinyCharm() {
 }
 
 // 등급 보장 알 구매 — 즉시 폐기+교체(레퍼런스 방식)가 아니라, 기존 "알 보관함 →
-// 품기 시작" 플로우에 그대로 얹는다(진화/졸업 드롭·주간 무료 티켓과 완전히 같은
+// 품기 시작" 플로우에 그대로 얹는다(주간 무료 티켓과 완전히 같은
 // eggBox 엔트리 모양).
 function buyGuaranteedEgg(tier) {
-  const price = GRADUATION_TOTAL[tier] ? eggPrice(tier) : null;
+  const price = GRADUATION_TOTAL[tier] || tier === "random" ? eggPrice(tier) : null;
   if (price === null) {
     return { ok: false, reason: "invalid-tier", shop: buildShopPayload() };
   }
