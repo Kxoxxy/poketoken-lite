@@ -800,26 +800,6 @@ function resumeStoredCompanion(index) {
   return { ok: true, status: buildStatusPayload(lastTotalTokens) };
 }
 
-/**
- * 지금 성장 중인 애를 보관함으로 옮기고 그 자리에 새 알을 시작한다(진화 없는
- * 단일형 종을 뽑으면 졸업할 때까지 알 보관함에 알이 하나도 안 쌓여서 다른 애를
- * 시작할 방법이 아예 없었던 문제 — 사용자 요청으로 추가). 알 상태일 땐 보관할
- * 대상이 없으니 아무 일도 안 함.
- */
-function boxAndStartNewEgg() {
-  if (!state.companion || state.companion.state !== "growing") {
-    return { ok: false, reason: "not-growing", status: buildStatusPayload(lastTotalTokens) };
-  }
-
-  boxCurrentCompanionIfGrowing();
-  state.companion = newEgg(lastTotalTokens);
-  saveState(app.getPath("userData"), state);
-  updateTrayIcon(lastTotalTokens);
-  pushWidgetStatus();
-
-  return { ok: true, status: buildStatusPayload(lastTotalTokens) };
-}
-
 function updateTrayIcon(totalTokens) {
   const label =
     state.companion?.state === "egg"
@@ -936,11 +916,12 @@ function showWidgetContextMenu() {
     { label: "전체 창 보기", click: () => ensurePopupOpen() },
     { label: "⚙️ 설정", click: () => ensurePopupOpen("settings") },
     { type: "separator" },
-    // 팝업의 "보관하고 새 알 시작"과 같은 동작 — 성장 중일 때만 누를 수 있음(사용자 요청).
+    // 새 알은 공짜로 안 주고 알 보관함에서 골라 품는다(사용자 확정) — 품기 시작하면
+    // 키우던 애는 startIncubatingEgg()가 보관함으로 옮겨줌.
     {
-      label: "📦 보관하고 새 알 품기",
-      enabled: state.companion?.state === "growing",
-      click: () => boxAndStartNewEgg(),
+      label: state.eggBox.length > 0 ? "🥚 알 보관함에서 새 알 품기" : "🥚 알 보관함이 비었어요",
+      enabled: state.eggBox.length > 0,
+      click: () => ensurePopupOpen("eggbox"),
     },
     { type: "separator" },
     { label: "투명도 25%", click: () => setWidgetOpacity(0.25) },
@@ -1228,7 +1209,6 @@ function onReady() {
   ipcMain.handle("hatch-egg", (event, eggId) => startIncubatingEgg(eggId));
   ipcMain.handle("get-storage", () => buildStoragePayload());
   ipcMain.handle("resume-stored", (event, index) => resumeStoredCompanion(index));
-  ipcMain.handle("box-and-new-egg", () => boxAndStartNewEgg());
   ipcMain.handle("widget-context-menu", () => showWidgetContextMenu());
   ipcMain.handle("enable-widget", () => setWidgetEnabled(true));
   ipcMain.handle("get-settings", () => getSettingsPayload());

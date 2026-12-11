@@ -207,7 +207,6 @@
       <button id="eggBoxLink" class="link-btn"></button>
       <br />
       <button id="refreshBtn">🔄 새로고침</button>
-      <button id="boxAndNewEggBtn" hidden>📦 보관하고 새 알 시작</button>
       <button id="boostBtn" hidden>🔥 부스트</button>
       <button id="widgetBtn">🔘 위젯으로 보기</button>
       <br />
@@ -421,8 +420,6 @@
       }
 
       document.getElementById("nextHint").hidden = !s.hasNextEvolution;
-      // 알 상태일 땐 보관할 대상이 없으니 숨김 — 성장 중일 때만 노출.
-      document.getElementById("boxAndNewEggBtn").hidden = s.state !== "growing";
 
       // 부스트 — 성장 중일 때만 토글 버튼 노출, 부스팅 중엔 라벨 전환 + 보조 게이지 바.
       const boostBtn = document.getElementById("boostBtn");
@@ -465,18 +462,6 @@
         render(s);
         refreshBtn.disabled = false;
         refreshBtn.textContent = "🔄 새로고침";
-      });
-    });
-
-    const boxAndNewEggBtn = document.getElementById("boxAndNewEggBtn");
-    boxAndNewEggBtn.addEventListener("click", () => {
-      boxAndNewEggBtn.disabled = true;
-      window.api.boxAndNewEgg().then((result) => {
-        boxAndNewEggBtn.disabled = false;
-        if (result.ok) {
-          lastRendered = null; // 종이 바뀌었으니 반짝임 없이 바로 새 알로 전환
-          render(result.status);
-        }
       });
     });
 
@@ -924,15 +909,16 @@
     // 기본으로 보이는 상태) 이미 다른 서브뷰가 열려 있었든 상관없이 확실히 설정
     // 화면으로 전환한다.
     window.api.onShowView((view) => {
-      if (view !== "settings") return;
+      if (view !== "settings" && view !== "eggbox") return;
       companionSubview.hidden = true;
       pokedexSubview.hidden = true;
       storageSubview.hidden = true;
-      eggBoxSubview.hidden = true;
+      eggBoxSubview.hidden = view !== "eggbox";
       shopSubview.hidden = true;
       bagSubview.hidden = true;
-      settingsSubview.hidden = false;
-      window.api.getSettings().then(renderSettings);
+      settingsSubview.hidden = view !== "settings";
+      if (view === "settings") window.api.getSettings().then(renderSettings);
+      else window.api.getEggBox().then(renderEggBox);
     });
   </script>
 </body>
