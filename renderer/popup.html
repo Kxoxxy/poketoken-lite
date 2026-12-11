@@ -687,7 +687,7 @@
             <div class="egg-row">
               <span class="egg-icon">${GRADE_ICON[e.grade] ?? "🥚"}</span>
               <span class="egg-grade">${eggName(e.grade)} <span class="tier-badge ${e.grade}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.grade] ?? e.grade}</span></span>
-              <button class="sell-btn" data-egg-id="${e.id}" title="${e.sellPrice.toLocaleString()} 토큰에 팔기">팔기</button>
+              <button class="sell-btn" data-egg-id="${e.id}">${e.sellPrice.toLocaleString()} 팔기</button>
               <button class="hatch-btn" data-egg-id="${e.id}">품기 시작</button>
             </div>`
         )
@@ -695,16 +695,17 @@
     }
 
     eggBoxList.addEventListener("click", (ev) => {
-      // 팔기 — 상점 구매와 같은 2단계 확인(첫 클릭에 판매가 표시, 3초 안에 다시 눌러야 판매).
+      // 팔기 — 상점 구매와 같은 2단계 확인(3초 안에 다시 눌러야 판매).
       const sellBtn = ev.target.closest(".sell-btn");
       if (sellBtn) {
         if (sellBtn.dataset.confirming !== "1") {
           sellBtn.dataset.confirming = "1";
-          sellBtn.textContent = `${sellBtn.title}? (다시 클릭)`;
+          sellBtn.dataset.originalLabel = sellBtn.textContent;
+          sellBtn.textContent = "정말 판매? (다시 클릭)";
           clearTimeout(sellBtn._confirmTimer);
           sellBtn._confirmTimer = setTimeout(() => {
             sellBtn.dataset.confirming = "0";
-            sellBtn.textContent = "팔기";
+            sellBtn.textContent = sellBtn.dataset.originalLabel;
           }, 3000);
           return;
         }
