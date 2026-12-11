@@ -20,6 +20,7 @@ const {
   SHINY_CHARM_PRICE,
   SHINY_CHARM_DENOMINATOR,
   eggPrice,
+  eggSellPrice,
 } = require("./shop");
 const { BOOST_GAUGE_THRESHOLD, candiesFromBoost } = require("./boost");
 
@@ -682,7 +683,12 @@ function boxCurrentCompanionIfGrowing() {
 
 // 알 보관함 목록 반환(등급/생성순).
 function buildEggBoxPayload() {
-  return state.eggBox.map((egg) => ({ id: egg.id, grade: egg.grade, createdAt: egg.createdAt }));
+  return state.eggBox.map((egg) => ({
+    id: egg.id,
+    grade: egg.grade,
+    createdAt: egg.createdAt,
+    sellPrice: eggSellPrice(egg.grade),
+  }));
 }
 
 /**
@@ -1123,6 +1129,22 @@ function buyGuaranteedEgg(tier) {
   return { ok: true, status: buildStatusPayload(lastTotalTokens), shop: buildShopPayload() };
 }
 
+// 알 보관함의 알 팔기 — 상점 구매의 반대 방향. tokensSpent를 판매가만큼 되돌려서
+// 쓸 수 있는 토큰이 늘어난다(무료로 받은 알을 팔면 음수가 될 수 있는데, 잔액 계산은
+// lastTotalTokens - tokensSpent라 그대로 맞음).
+function sellEgg(eggId) {
+  const eggIndex = state.eggBox.findIndex((e) => e.id === eggId);
+  if (eggIndex === -1) {
+    return { ok: false, reason: "egg-not-found", eggBox: buildEggBoxPayload() };
+  }
+  const [egg] = state.eggBox.splice(eggIndex, 1);
+  state.tokensSpent = (state.tokensSpent || 0) - eggSellPrice(egg.grade);
+  saveState(app.getPath("userData"), state);
+  updateTrayIcon(lastTotalTokens);
+  pushWidgetStatus();
+  return { ok: true, status: buildStatusPayload(lastTotalTokens), eggBox: buildEggBoxPayload() };
+}
+
 // 이상한 사탕 사용 — 진행도를 즉시 앞당긴 뒤 그 자리에서 tick()을 한 번 더 돌려서
 // (refresh IPC 핸들러와 동일한 패턴) 부화/진화/졸업이 다음 폴링까지 안 기다리고
 // 바로 반영되게 한다. eggBox 적립·알림 등 tick()의 부수효과도 자동으로 따라온다.
@@ -1209,6 +1231,7 @@ function onReady() {
   ipcMain.handle("buy-rare-candy", () => buyRareCandy());
   ipcMain.handle("buy-shiny-charm", () => buyShinyCharm());
   ipcMain.handle("buy-egg", (event, tier) => buyGuaranteedEgg(tier));
+  ipcMain.handle("sell-egg", (event, eggId) => sellEgg(eggId));
   ipcMain.handle("use-rare-candy", () => useRareCandy());
   ipcMain.handle("toggle-boost", () => toggleBoost());
   ipcMain.handle("get-widget-position", () => (widgetWindow ? widgetWindow.getPosition() : [0, 0]));

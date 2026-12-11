@@ -32,6 +32,13 @@ function eggPrice(tier) {
   return Math.round((GRADUATION_TOTAL[tier] ?? GRADUATION_TOTAL.common) * EGG_PRICE_RATIO);
 }
 
+// 알 팔기 — 쌓인 알 정리용(사용자 확정). 상점가의 절반이라 사서 바로 팔아도 이득 없음.
+const EGG_SELL_RATIO = 0.5;
+
+function eggSellPrice(grade) {
+  return Math.round(eggPrice(grade) * EGG_SELL_RATIO);
+}
+
 module.exports = {
   RARE_CANDY_XP,
   RARE_CANDY_PRICE,
@@ -39,4 +46,5 @@ module.exports = {
   SHINY_CHARM_DENOMINATOR,
   EGG_PRICE_RATIO,
   eggPrice,
+  eggSellPrice,
 };

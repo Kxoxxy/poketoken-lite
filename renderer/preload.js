@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld("api", {
   buyRareCandy: () => ipcRenderer.invoke("buy-rare-candy"),
   buyShinyCharm: () => ipcRenderer.invoke("buy-shiny-charm"),
   buyEgg: (tier) => ipcRenderer.invoke("buy-egg", tier),
+  sellEgg: (eggId) => ipcRenderer.invoke("sell-egg", eggId),
   useRareCandy: () => ipcRenderer.invoke("use-rare-candy"),
   toggleBoost: () => ipcRenderer.invoke("toggle-boost"),
   getWidgetPosition: () => ipcRenderer.invoke("get-widget-position"),
