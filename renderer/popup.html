@@ -668,9 +668,11 @@
     // "이 등급 알을 부화하면 뭐가 나오는지"를 명확한 말로 — "이상"만 덜렁 쓰면
     // 뭐 기준으로 이상인지 안 보여서 헷갈림(사용자가 직접 물어봐서 확인된 문제).
     const GRADE_HINT = {
-      common: "전체 랜덤", uncommon: "언커먼 확정", epic: "에픽 확정",
+      common: "모든 등급", uncommon: "언커먼 확정", epic: "에픽 확정",
       legendary: "레전더리 확정", mythical: "미시컬 확정",
     };
+    // common 등급 알은 커먼만 나오는 게 아니라 전체 랜덤이라 "COMMON 알" 대신 "랜덤 알"(사용자 요청).
+    const eggName = (grade) => (grade === "common" ? "랜덤" : TIER_LABELS[grade] ?? grade) + " 알";
 
     function renderEggBox(eggs) {
       document.getElementById("eggBoxTitle").textContent = `알 보관함 (${eggs.length}개)`;
@@ -685,7 +687,7 @@
           (e) => `
             <div class="egg-row">
               <span class="egg-icon">${GRADE_ICON[e.grade] ?? "🥚"}</span>
-              <span class="egg-grade">${TIER_LABELS[e.grade] ?? e.grade} 알 <span class="tier-badge ${e.grade}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.grade] ?? e.grade}</span></span>
+              <span class="egg-grade">${eggName(e.grade)} <span class="tier-badge ${e.grade}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.grade] ?? e.grade}</span></span>
               <button class="hatch-btn" data-egg-id="${e.id}">품기 시작</button>
             </div>`
         )
@@ -805,7 +807,7 @@
         rows.push(`
           <div class="egg-row">
             <span class="egg-icon">${GRADE_ICON[e.tier] ?? "🥚"}</span>
-            <span class="egg-grade">${TIER_LABELS[e.tier] ?? e.tier} 알 <span class="tier-badge ${e.tier}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.tier] ?? e.tier}</span></span>
+            <span class="egg-grade">${eggName(e.tier)} <span class="tier-badge ${e.tier}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.tier] ?? e.tier}</span></span>
             <button class="buy-btn" data-kind="egg" data-tier="${e.tier}" ${e.canBuy ? "" : "disabled"}>${e.price.toLocaleString()} 구매</button>
           </div>`);
       });

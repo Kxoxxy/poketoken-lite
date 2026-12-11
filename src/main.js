@@ -451,7 +451,7 @@ function buildStatusPayload(totalTokens) {
     return {
       state: "egg",
       label: "🥚 알",
-      tier: grade, // 등급 알이면 이미 있는 등급 뱃지 UI로 표시됨, 일반 알이면 등급 없음(null)
+      tier: grade === "common" ? null : grade, // common(랜덤 알)은 일반 알과 같아서 뱃지 없음. 등급 알이면 이미 있는 등급 뱃지 UI로 표시됨, 일반 알이면 등급 없음(null)
       sprite: EGG_SPRITE_URL,
       isShiny: false,
       progress,
