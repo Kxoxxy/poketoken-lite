@@ -185,7 +185,7 @@ function evaluate(companion, gen1Data, totalTokens, ownedSpeciesIds, options = {
 
 /**
  * 1단 진화(species.stage === 1)인 것들 중에서 부화 시 시작 종을 뽑는다.
- * PokéAPI capture_rate에 비례한 가중치 랜덤 — capture_rate가 낮을수록(잡기 어려울수록)
+ * 등급별 평균 PokéAPI capture_rate에 비례한 가중치 랜덤(같은 등급 안에선 동일 확률) — 낮을수록(잡기 어려울수록)
  * 뽑힐 확률도 낮아짐. 예전엔 균등 랜덤이라 legendary(1세대 기준 24/68종)가 35%나
  * 나왔는데, "legendary는 희귀해야 한다"는 의도에 안 맞아서 원본(PokeTokenBar)처럼
  * 가중치를 줬다(이후 2·3세대가 추가되면서 전체 stage:1 후보 풀도 같이 늘어남).
@@ -221,9 +221,20 @@ function pickHatchSpecies(gen1Data, ownedSpeciesIds, minTier, options = {}) {
   const starters = Object.values(gen1Data).filter(
     (p) => p.stage === 1 && (!exactTier || p.tier === exactTier) && (TIER_RANK[p.tier] ?? 0) <= maxRank
   );
+  // 종마다 자기 capture_rate 대신 "자기 등급의 평균 capture_rate"를 가중치로 쓴다 —
+  // 등급끼리의 출현 비율은 예전과 똑같이 유지하면서, 같은 등급 안에선 전부 동일 확률.
+  // 예전엔 무한다이노(legendary인데 capture_rate 255)가 레전더리 알의 약 22%를 혼자
+  // 차지했음(다른 전설은 대개 3). 사용자 확정: "같은 등급이면 전부 같은 확률".
+  const tierSum = {};
+  const tierCount = {};
+  for (const p of starters) {
+    tierSum[p.tier] = (tierSum[p.tier] ?? 0) + Math.max(1, p.captureRate);
+    tierCount[p.tier] = (tierCount[p.tier] ?? 0) + 1;
+  }
   const weights = starters.map((p) => {
     if (!useWeighting) return 1; // 가중치 꺼져있으면 전부 동일 확률
-    return ownedSpeciesIds?.has(p.id) ? Math.max(1, p.captureRate / 2) : Math.max(1, p.captureRate);
+    const w = tierSum[p.tier] / tierCount[p.tier];
+    return ownedSpeciesIds?.has(p.id) ? w / 2 : w;
   });
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
 
