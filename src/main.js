@@ -936,6 +936,13 @@ function showWidgetContextMenu() {
     { label: "전체 창 보기", click: () => ensurePopupOpen() },
     { label: "⚙️ 설정", click: () => ensurePopupOpen("settings") },
     { type: "separator" },
+    // 팝업의 "보관하고 새 알 시작"과 같은 동작 — 성장 중일 때만 누를 수 있음(사용자 요청).
+    {
+      label: "📦 보관하고 새 알 품기",
+      enabled: state.companion?.state === "growing",
+      click: () => boxAndStartNewEgg(),
+    },
+    { type: "separator" },
     { label: "투명도 25%", click: () => setWidgetOpacity(0.25) },
     { label: "투명도 50%", click: () => setWidgetOpacity(0.5) },
     { label: "투명도 75%", click: () => setWidgetOpacity(0.75) },
