@@ -687,7 +687,7 @@
             <div class="egg-row">
               <span class="egg-icon">${GRADE_ICON[e.grade] ?? "🥚"}</span>
               <span class="egg-grade">${eggName(e.grade)} <span class="tier-badge ${e.grade}" style="font-size:9px;padding:1px 6px;">${GRADE_HINT[e.grade] ?? e.grade}</span></span>
-              <button class="sell-btn" data-egg-id="${e.id}">${e.sellPrice.toLocaleString()} 팔기</button>
+              <button class="sell-btn" data-egg-id="${e.id}" data-price="${e.sellPrice.toLocaleString()}">팔기</button>
               <button class="hatch-btn" data-egg-id="${e.id}">품기 시작</button>
             </div>`
         )
@@ -700,12 +700,11 @@
       if (sellBtn) {
         if (sellBtn.dataset.confirming !== "1") {
           sellBtn.dataset.confirming = "1";
-          sellBtn.dataset.originalLabel = sellBtn.textContent;
-          sellBtn.textContent = "정말 판매? (다시 클릭)";
+          sellBtn.textContent = `${sellBtn.dataset.price} 토큰에 파시겠습니까?`;
           clearTimeout(sellBtn._confirmTimer);
           sellBtn._confirmTimer = setTimeout(() => {
             sellBtn.dataset.confirming = "0";
-            sellBtn.textContent = sellBtn.dataset.originalLabel;
+            sellBtn.textContent = "팔기";
           }, 3000);
           return;
         }
